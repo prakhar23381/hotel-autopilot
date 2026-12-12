@@ -1,0 +1,46 @@
+# Every value here can be changed while the program runs: the file is re-read when it changes,
+# or use the console: `config set rules.cleaners 1`.
+base_url: https://ai-interview.azzurrohotels.com/api/hotel/v1
+rate_limit_rps: 4          # the API allows 5; keep headroom
+http_timeout_s: 10
+
+modes:
+  practice:                # ~12 real minutes per hotel day: 1 hotel minute ≈ 0.75 s
+    events_poll_s: 0.7
+    rooms_poll_s: 2.5
+    status_poll_s: 10
+    llm_reply_budget_s: 6  # real seconds to wait for Claude before using the keyword rules
+    llm_comment_budget_s: 6
+    notice_veto_window_s: 3
+  final:                   # ~60 real minutes per hotel day: 1 hotel minute ≈ 3.75 s
+    events_poll_s: 1.2
+    rooms_poll_s: 4
+    status_poll_s: 20
+    llm_reply_budget_s: 25
+    llm_comment_budget_s: 25
+    notice_veto_window_s: 20
+
+llm:
+  enabled: true
+  model: claude-opus-5-5   # one model for comments, messages and notices
+  effort_fast: low         # comments and messages: short, fast answers
+  effort_notice: medium    # the notice: more careful reasoning
+  timeout_s: 40
+
+rules:
+  cleaners: 2
+  repair_staff: 1
+  clean_minutes: 30
+  repair_minutes: 45
+  dirty_limit_minutes: 240
+  wait_limit_minutes: 30
+  reply_minutes: 120
+  safety_reply_minutes: 30
+  repair_limit_minutes: 120
+  pre_assign_minutes: 0      # >0: give rooms this many hotel minutes before arrival (only if practice shows it is allowed)
+  children_hard_rule: false  # true: children>=1 needs at least a double, >=3 needs a family room
+  clean_blocked_rooms: true  # still clean empty rooms closed by the notice (4-hour rule); set false if the notice says keep out
+  auto_relocate_unsafe: true # move a guest out of a room that is unsafe
+
+operator:
+  console_port: 8765
