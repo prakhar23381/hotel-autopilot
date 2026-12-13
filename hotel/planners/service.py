@@ -47,7 +47,7 @@ def plan_message_followups(world: World, m: Message, cfg) -> list[Action]:
         item = tri.broken_item or "reported problem"
         if request_repair(world, room, f"{item} (message {m.key})", safety=safety, message_id=m.message_id):
             out.append(Action("note", {}, f"queued repair for room {room}: {item}" + (" [SAFETY]" if safety else "")))
-    if b and b.in_house and b.room and cfg.rule("auto_relocate_unsafe", True):
+    if b and b.in_house and b.room and cfg.rule("auto_relocate_unsafe", False):
         must_move = safety and tri.room_unusable
         if must_move:
             world.rooms[b.room].blocked = "unsafe until repaired"

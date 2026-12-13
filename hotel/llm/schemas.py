@@ -40,5 +40,8 @@ class NoticeAction(BaseModel):
 class NoticePlan(BaseModel):
     summary: str = Field(description="The notice in one plain sentence.")
     deadline: str | None = Field(None, description="Deadline as HH:MM hotel time, if any.")
+    hold_until: str | None = Field(None, description="HH:MM until which the notice's conditions must keep holding "
+                                   "(e.g. 'at 16:41 and stay that way for one hour' -> 17:41). Blocked rooms are "
+                                   "released then. Null if the notice gives no end.")
     actions: list[NoticeAction]
     success_check: str = Field(description="How to tell the notice has been dealt with.")

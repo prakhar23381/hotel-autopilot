@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..domain.clock import HotelClock, to_minutes
+from ..domain.notice_text import notice_deadline, notice_hold_until
 from ..domain.constraints import Constraints
 from ..domain.rooms import ROOMS, floor_of, norm_type, type_of, valid_room
 
@@ -58,6 +59,7 @@ class Booking:
     checked_out: bool = False
     cancelled: bool = False
     gave_up: bool = False                      # waited too long and (probably) left
+    relax_floors: bool = False                 # waited too long: comment floor limit becomes a wish
     constraints: Constraints | None = None
     constraints_source: str | None = None      # 'llm' | 'rules' | 'manual'
     parsed_comment: str | None = None          # the comment text the constraints were made from
@@ -116,8 +118,10 @@ class RepairJob:
 class Notice:
     text: str
     received_at: float
-    event_id: int | None = None
+    event_id: str | None = None
     deadline: float | None = None
+    hold_until: float | None = None            # conditions must hold until this time, then rooms are released
+    released: bool = False
     plan: Any = None                           # llm.schemas.NoticePlan
     plan_source: str | None = None
     status: str = "new"                        # new -> planned -> executing -> done | manual
@@ -140,6 +144,28 @@ def _truthy(v) -> bool:
     return bool(v)
 
 
+def event_key(ev: dict) -> str:
+    """Identity of an event. The live API re-delivers the same event (same event_id, new seq),
+    so duplicates are recognised by event_id."""
+    for k in ("event_id", "id", "seq"):
+        if ev.get(k) not in (None, ""):
+            return str(ev[k])
+    return repr(sorted(ev.items(), key=str))
+
+
+def event_seq(ev: dict) -> int:
+    """Position in the feed, used for ?after=. Live API: `seq` (int); `event_id` is "E12"."""
+    for k in ("seq", "event_id", "id"):
+        v = ev.get(k)
+        if isinstance(v, int):
+            return v
+        if isinstance(v, str):
+            m = re.search(r"\d+", v)
+            if m:
+                return int(m.group())
+    return 0
+
+
 def _int(v, default=0) -> int:
     try:
         return int(v)
@@ -153,7 +179,7 @@ def _status_flags(status: str | None) -> dict:
         return {"cancelled": True}
     if "checked_out" in s or "departed" in s or s in ("out", "checkedout", "completed"):
         return {"checked_out": True}
-    if "no_show" in s or "noshow" in s or "walked" in s or s in ("left", "gave_up"):
+    if "no_show" in s or "noshow" in s or "walked" in s or s in ("left", "gave_up", "lost"):
         return {"gave_up": True}
     if any(w in s for w in ("in_house", "inhouse", "checked_in", "arrived", "staying", "occupied")):
         return {"arrived": True}
@@ -173,7 +199,7 @@ class World:
         self.repair_queue: list[RepairJob] = []
         self.cleaners = cleaners
         self.repair_staff = repair_staff
-        self.seen_events: set[int] = set()
+        self.seen_events: set[str] = set()
         self.unknown_events: list[dict] = []
         self.day_over = False
         self.rooms_snapshot_real = 0.0
@@ -271,6 +297,9 @@ class World:
             if flags.get("checked_out") and not b.checked_out:
                 b.checked_out = True
                 changed.add("checked_out")
+            if flags.get("gave_up") and not b.gave_up and b.arrived_at is None:
+                b.gave_up = True          # live API: status "lost" = waited 30 min and left
+                changed.add("gave_up")
             if flags.get("arrived") and b.arrived_at is None:
                 b.arrived_at = self.now() if from_report else (to_minutes(d.get("arrived_at")) or self.now())
                 changed.add("arrived")
@@ -340,7 +369,7 @@ class World:
     # -- events -----------------------------------------------------------------
     def apply_event(self, ev: dict) -> list[tuple]:
         """Apply one event. Returns signals for the orchestrator, e.g. ('parse', booking)."""
-        eid = _int(ev.get("event_id", ev.get("id")), -1)
+        eid = event_key(ev)
         if eid in self.seen_events:
             return []
         self.seen_events.add(eid)
@@ -453,10 +482,9 @@ class World:
             n = Notice(text=text, received_at=t, event_id=eid)
             deadline = to_minutes(data.get("deadline")) if data.get("deadline") else None
             if deadline is None:
-                m = re.search(r"(?:by|before|until|deadline[: ]*)\s*(\d{1,2}:\d{2})", text, re.I)
-                if m:
-                    deadline = to_minutes(m.group(1))
+                deadline = notice_deadline(text)
             n.deadline = deadline
+            n.hold_until = notice_hold_until(text, deadline)
             self.notices.append(n)
             signals.append(("notice", n))
 

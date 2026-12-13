@@ -29,7 +29,7 @@ from .planners.housekeeping import plan_cleaning
 from .planners.notice import NoticeRunner
 from .planners.service import plan_message_followups, plan_repairs
 from .state.store import Store
-from .state.world import Booking, Message, Notice, World
+from .state.world import Booking, Message, Notice, World, event_seq
 
 
 def is_finished(body) -> bool:
@@ -56,7 +56,8 @@ class Orchestrator:
                             timeout_s=cfg.get("http_timeout_s", 10), on_hotel_time=self.clock.observe,
                             transport=transport)
         self.llm = LLM(cfg.get("llm.model", "claude-opus-5-5"), bool(cfg.get("llm.enabled", True)),
-                       float(cfg.get("llm.timeout_s", 40)), store=self.store, journal=self.journal)
+                       float(cfg.get("llm.timeout_s", 40)), store=self.store, journal=self.journal,
+                       backend=cfg.get("llm.backend", "auto"), cli_concurrency=int(cfg.get("llm.cli_concurrency", 3)))
         self.llm.effort_fast = cfg.get("llm.effort_fast", "low")
         self.llm.effort_notice = cfg.get("llm.effort_notice", "medium")
         self.llm_sem = asyncio.Semaphore(6)
@@ -150,11 +151,22 @@ class Orchestrator:
                 self.handle_signal(s, replay=True)
 
     async def sync_bookings(self) -> None:
-        res = await self.api.bookings()
-        if not res.ok:
-            self.journal.warn(f"/bookings failed: {res.error}")
+        # The report comes in pages ({"page": 1, "pages": 4}, 8 per page); read them all.
+        items: list = []
+        page, pages = 1, 1
+        while page <= pages and page <= 30:
+            res = await self.api.bookings(page)
+            if not res.ok:
+                self.journal.warn(f"/bookings page {page} failed: {res.error}")
+                break
+            items += first_list(res.body, "bookings")
+            try:
+                pages = int(res.body.get("pages", 1)) if isinstance(res.body, dict) else 1
+            except (TypeError, ValueError):
+                pages = 1
+            page += 1
+        if not items:
             return
-        items = first_list(res.body, "bookings")
         for b in self.world.merge_booking_report(items):
             self.start_parse(b)
         self.world.touch()
@@ -188,7 +200,7 @@ class Orchestrator:
                              + (", step_free" if b.step_free else "") + (f", {b.children} children" if b.children else "")
                              + (f", comment: \"{b.comment}\"" if b.comment else ""))
             if b.comment and b.parsed_comment != b.comment:
-                b.constraints, b.constraints_source, b.parsed_comment = rule_parse(b.comment), "rules", b.comment
+                b.constraints, b.constraints_source, b.parsed_comment = rule_parse(b.comment, b.room_type), "rules", b.comment
         elif kind == "checked_out":
             b, room = s[1], s[2]
             self.journal.log(f"{b.key if b else '?'} checked out of room {room}; room is now dirty")
@@ -215,7 +227,7 @@ class Orchestrator:
         if not b.comment or b.parsed_comment == b.comment:
             return
         # Keyword rules immediately, so a guest who arrives now is still handled; Claude refines it.
-        b.constraints, b.constraints_source, b.parsed_comment = rule_parse(b.comment), "rules", b.comment
+        b.constraints, b.constraints_source, b.parsed_comment = rule_parse(b.comment, b.room_type), "rules", b.comment
         self.spawn(self.parse_with_llm(b, b.comment))
 
     async def parse_with_llm(self, b: Booking, comment: str) -> None:
@@ -310,14 +322,13 @@ class Orchestrator:
                 await asyncio.sleep(1.0)
                 continue
             events = first_list(res.body, "events")
-            events = sorted((e for e in events if isinstance(e, dict)), key=lambda e: int(e.get("event_id", 0) or 0))
+            events = sorted((e for e in events if isinstance(e, dict)), key=event_seq)
             for ev in events:
-                eid = int(ev.get("event_id", 0) or 0)
-                self.store.add_event(eid, ev)
+                self.store.add_event(event_seq(ev), ev)
                 for s in self.world.apply_event(ev):
                     self.handle_signal(s)
             nxt = res.body.get("next") if isinstance(res.body, dict) else None
-            new_cursor = int(nxt) if nxt is not None else max([self.cursor] + [int(e.get("event_id", 0) or 0) for e in events])
+            new_cursor = int(nxt) if nxt is not None else max([self.cursor] + [event_seq(e) for e in events])
             if new_cursor != self.cursor:
                 self.cursor = new_cursor
                 self.store.put("cursor", self.cursor)
@@ -406,6 +417,7 @@ class Orchestrator:
                                             "topics": list(m.triage.topics), "escalate": bool(getattr(m, "escalate", False))},
                                   f"reply to {m.key}: topics={m.triage.topics} escalate={getattr(m, 'escalate', False)}",
                                   priority=0 if safety else 1, key=f"reply:{m.key}"))
+        self.notices.release_due()
         actions += self.notices.plan_moves()
         for n in w.notices:
             if n.status == "executing" and not self.notices.pending_moves:

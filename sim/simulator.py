@@ -94,8 +94,14 @@ class Sim:
         return min(22 * 60, 6 * 60 + (time.monotonic() - self.t0) * self.speed)
 
     def emit(self, etype: str, data: dict, t: float | None = None) -> None:
-        self.events.append({"event_id": len(self.events) + 1, "type": etype,
-                            "occurred_at": hhmm(self.now() if t is None else t), "data": data})
+        # Live API shape: {"seq": 23, "event_id": "E22", ...}; it sometimes re-delivers an
+        # event (same event_id, new seq), so the sim does that for some messages too.
+        self.n_ids = getattr(self, "n_ids", 0) + 1
+        ev = {"seq": len(self.events) + 1, "event_id": f"E{self.n_ids}", "type": etype,
+              "occurred_at": hhmm(self.now() if t is None else t), "data": data}
+        self.events.append(ev)
+        if etype == "message.received" and self.n_ids % 3 == 0:
+            self.events.append({**ev, "seq": len(self.events) + 1})
 
     # -- scenario -----------------------------------------------------------
     def _new_booking(self, bid, rt, arrival, checkout, step_free=False, children=0, comment=None, status="expected"):
@@ -182,7 +188,7 @@ class Sim:
                 if b["room"]:
                     self._check_in(b, b["room"], b["_arr"])
             elif b["status"] == "arrived" and now - b["_arrived"] > 30:
-                b["status"] = "left"
+                b["status"] = "lost"
                 self.score["arrivals"].append({"booking": b["booking_id"], "ok": False, "why": "waited 30 min and left"})
                 self.log.append(f"{hhmm(now)} {b['booking_id']} left without a room")
             elif b["status"] == "in_house" and b["_out"] is not None and b["_out"] <= now:
@@ -383,13 +389,16 @@ def make_app(sim: Sim) -> FastAPI:
         return answer(200, {"rooms": list(copy.deepcopy(sim.rooms).values())})
 
     @app.get(PREFIX + "/bookings")
-    async def bookings():
-        return answer(200, {"bookings": sim.report})
+    async def bookings(page: int = 1):
+        per = 8                       # live API: 8 per page, {"page": n, "pages": m}
+        pages = max(1, -(-len(sim.report) // per))
+        return answer(200, {"report_time": hhmm(sim.report_hour * 60) if isinstance(sim.report_hour, int) and sim.report_hour >= 0 else "06:00", "page": page, "pages": pages,
+                            "bookings": sim.report[(page - 1) * per: page * per]})
 
     @app.get(PREFIX + "/events")
     async def events(after: int = 0):
-        evs = [e for e in sim.events if e["event_id"] > after][:50]
-        return answer(200, {"events": evs, "next": evs[-1]["event_id"] if evs else after})
+        evs = [e for e in sim.events if e["seq"] > after][:50]
+        return answer(200, {"events": evs, "next": evs[-1]["seq"] if evs else after})
 
     @app.post(PREFIX + "/assign")
     async def assign(req: Request):

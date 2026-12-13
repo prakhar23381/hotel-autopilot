@@ -45,6 +45,10 @@ def merged_constraints(b: Booking) -> Constraints:
         for f in ("floors_preferred", "floors_avoided", "rooms_preferred", "rooms_avoided"):
             setattr(c, f, sorted(set(getattr(c, f)) | set(getattr(x, f))))
         c.same_floor_as_booking = x.same_floor_as_booking or c.same_floor_as_booking
+    if getattr(b, "relax_floors", False) and c.floors_allowed and c.floors_allowed != [1]:
+        # Better a room on the wrong floor than a guest who walks out. Floor 1 for mobility is never relaxed.
+        c.floors_preferred = sorted(set(c.floors_preferred) | set(c.floors_allowed))
+        c.floors_allowed = []
     return c
 
 
@@ -207,8 +211,18 @@ def plan_assignments(world: World, cfg) -> tuple[list[Action], list[Need]]:
 
     # 1. Guests standing at the desk.
     waiting = sorted((b for b in world.bookings.values() if b.waiting), key=tightness)
+    relax_after = float(cfg.rule("relax_comment_floors_after", 20) or 0)
     for b in waiting:
         pick = choose_room(world, b, cfg, claimed)
+        if (not pick and relax_after and not b.relax_floors and b.arrived_at is not None
+                and now - b.arrived_at >= relax_after and merged_constraints(b).floors_allowed not in ([], [1])):
+            b.relax_floors = True
+            pick = choose_room(world, b, cfg, claimed)
+            if pick:
+                why_relax = f"waited {now - b.arrived_at:.0f} min and no room on the floors the comment asks for"
+                pick = (pick[0], pick[1], pick[2] + [why_relax])
+            else:
+                b.relax_floors = False
         if pick:
             room, s, why = pick
             claimed.add(room)

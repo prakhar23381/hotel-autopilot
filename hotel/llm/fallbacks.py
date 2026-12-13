@@ -9,15 +9,22 @@ KW = {
     "safety": r"fire|smoke|burning|gas smell|smell of gas|\bgas\b|spark|electric shock|shock|exposed wire|live wire|"
               r"bleed|blood|injur|\bhurt|\bfell\b|fallen|slipp|broken glass|shattered|unconscious|can'?t breathe|"
               r"chest pain|allergic reaction|carbon monoxide|collaps|emergency|danger|unsafe|threat|attack|"
-              r"ceiling (is )?(falling|collaps|crack)|faint|choking|scald|water (near|on|in) (the )?(socket|plug|electric)",
+              r"ceiling (is )?(falling|collaps|crack)|faint|choking|scald|water (near|on|in) (the )?(socket|plug|electric)|"
+              r"fuego|incendio|humo|herid|sangr|feu\b|fumée|incendie|bless[ée]|feuer|rauch|verletz|fuoco|fumo|ferit",
     "refund": r"refund|money back|reimburs|compensat|discount|charge ?back|overcharg|pay (me )?back|"
-              r"credit (my|the) (card|account)|want (my|our) money|free night|waive",
+              r"credit (my|the) (card|account)|want (my|our) money|free night|waive|"
+              r"reembolso|devoluci[oó]n|mi dinero|rembours|r[uü]ckerstatt|geld zur[uü]ck|rimborso",
     "room_problem": r"\bbroken\b|not working|doesn'?t work|does not work|stopped working|won'?t (turn|work|open|close|lock|flush|drain)|"
                     r"\bleak|no hot water|cold shower|\bheating\b|air ?con|\ba/?c\b|\btoilet|\bshower\b|\btv\b|television|"
                     r"\blights? (is |are )?(out|off|broken|flicker)|\bbulb|\block\b|key ?card|door (won'?t|doesn'?t|is broken|handle)|"
                     r"window (won'?t|doesn'?t|is broken|is stuck)|\bblocked\b|clogged|\bmou?ld|filthy|\bdirty\b|\bstain|"
                     r"\bfridge\b|\bkettle\b|radiator|\bsocket|\bsink\b|\btap\b|cracked|\bfan\b|smoke alarm|heater|"
-                    r"cockroach|bed ?bugs?|insect|\bmice\b|\bmouse\b|no (towels|toilet paper)",
+                    r"cockroach|bed ?bugs?|insect|\bmice\b|\bmouse\b|no (towels|toilet paper)|"
+                    # Spanish / French / German / Italian, for when Claude is off
+                    r"no funciona|ducha|agua caliente|\broto\b|\brota\b|arregl|aire acondicionado|calefacci|inodoro|fuga|"
+                    r"ne (marche|fonctionne) pas|douche|cass[ée]|r[ée]par|fuite|chauffage|climatisation|"
+                    r"funktioniert nicht|kaputt|dusche|reparier|heizung|klimaanlage|"
+                    r"non funziona|doccia|rott[oa]|ripar|riscaldamento|aria condizionata",
     "noise": r"nois|loud|party|music|shout|scream|bark|construction|drilling|banging|snor|can'?t sleep",
     "late_arrival": r"\blate\b|\bdelay|arriv\w* (after|around|at|by) ([01]?\d|2[0-3])|won'?t (make|get) (it|there) (until|before)|"
                     r"running behind|missed (my|our) (flight|train)",
@@ -59,6 +66,9 @@ def rule_triage(text: str) -> Triage:
     topics = [t for t in TOPICS if t != "question" and _RX[t].search(text)]
     if not topics and _RX["question"].search(text):
         topics = ["question"]
+    elif topics and any(_INFO_Q.search(s) and not any(_RX[t].search(s) for t in topics)
+                        for s in re.split(r"(?<=[.!?])\s+", text)):
+        topics.append("question")
     if not topics:
         topics = ["question"]
     hurt = "safety" in topics
@@ -82,7 +92,12 @@ def rule_triage(text: str) -> Triage:
 
 
 _HOUSEKEEPING_ONLY = re.compile(r"\b(towels|toilet paper|dirty|filthy|stain\w*|pillows?|blankets?)\b", re.I)
-_BROKEN = re.compile(r"broken|not working|stopped working|leak|cracked|won'?t|doesn'?t work|does not work", re.I)
+_BROKEN = re.compile(r"broken|not working|stopped working|leak|cracked|won'?t|doesn'?t work|does not work|no hot water|"
+                     r"no funciona|muy poca agua|arregl|roto|rota|ne (marche|fonctionne) pas|cass[ée]|r[ée]par|"
+                     r"funktioniert nicht|kaputt|reparier|non funziona|rott[oa]|ripar", re.I)
+# A separate information question inside a complaint ("No hot water. Also what time does breakfast finish?")
+_INFO_Q = re.compile(r"what time|is there|are there|how much|where (is|are|can)|do you (have|serve|offer)|wi-?fi|"
+                     r"breakfast|parking|\bpool\b|\bgym\b|restaurant|check-?out time|how (do|can) i", re.I)
 _HAZARD = re.compile(r"wire|socket|spark|leak|ceiling|glass|lock|window|balcony|fan|smoke|heater|cracked|tray|floor", re.I)
 
 

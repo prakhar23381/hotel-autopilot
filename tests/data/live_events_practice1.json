@@ -1,0 +1,554 @@
+{
+ "pages": [
+  {
+   "next": 49,
+   "hotel_time": "17:45"
+  },
+  {
+   "next": 49,
+   "hotel_time": "17:47"
+  }
+ ],
+ "events": [
+  {
+   "seq": 1,
+   "event_id": "E1",
+   "type": "guest.checked_out",
+   "occurred_at": "08:07",
+   "data": {
+    "booking_id": "B1360",
+    "room": 205
+   }
+  },
+  {
+   "seq": 2,
+   "event_id": "E2",
+   "type": "guest.checked_out",
+   "occurred_at": "08:18",
+   "data": {
+    "booking_id": "B1341",
+    "room": 103
+   }
+  },
+  {
+   "seq": 3,
+   "event_id": "E3",
+   "type": "message.received",
+   "occurred_at": "08:37",
+   "data": {
+    "message_id": "M100",
+    "booking_id": "B1313",
+    "text": "La ducha no funciona, sale muy poca agua. \u00bfPueden venir a arreglarla?"
+   }
+  },
+  {
+   "seq": 4,
+   "event_id": "E4",
+   "type": "booking.created",
+   "occurred_at": "08:41",
+   "data": {
+    "booking_id": "B1417",
+    "guest": "Ben Okafor",
+    "room_type": "double",
+    "children": 0,
+    "step_free": true,
+    "nights": 2,
+    "status": "expected",
+    "room": null,
+    "comment": "Looking forward to it!",
+    "arrival_time": "12:25"
+   }
+  },
+  {
+   "seq": 5,
+   "event_id": "E5",
+   "type": "guest.checked_out",
+   "occurred_at": "08:49",
+   "data": {
+    "booking_id": "B1331",
+    "room": 302
+   }
+  },
+  {
+   "seq": 6,
+   "event_id": "E6",
+   "type": "guest.checked_out",
+   "occurred_at": "09:07",
+   "data": {
+    "booking_id": "B1353",
+    "room": 202
+   }
+  },
+  {
+   "seq": 7,
+   "event_id": "E4",
+   "type": "booking.created",
+   "occurred_at": "08:41",
+   "data": {
+    "booking_id": "B1417",
+    "guest": "Ben Okafor",
+    "room_type": "double",
+    "children": 0,
+    "step_free": true,
+    "nights": 2,
+    "status": "expected",
+    "room": null,
+    "comment": "Looking forward to it!",
+    "arrival_time": "12:25"
+   }
+  },
+  {
+   "seq": 8,
+   "event_id": "E7",
+   "type": "guest.checked_out",
+   "occurred_at": "09:10",
+   "data": {
+    "booking_id": "B1334",
+    "room": 401
+   }
+  },
+  {
+   "seq": 9,
+   "event_id": "E8",
+   "type": "guest.checked_out",
+   "occurred_at": "09:10",
+   "data": {
+    "booking_id": "B1342",
+    "room": 105
+   }
+  },
+  {
+   "seq": 10,
+   "event_id": "E9",
+   "type": "guest.checked_out",
+   "occurred_at": "09:22",
+   "data": {
+    "booking_id": "B1367",
+    "room": 102
+   }
+  },
+  {
+   "seq": 11,
+   "event_id": "E10",
+   "type": "message.received",
+   "occurred_at": "09:43",
+   "data": {
+    "message_id": "M101",
+    "booking_id": "B1319",
+    "text": "No hot water this morning. Also what time does breakfast finish?"
+   }
+  },
+  {
+   "seq": 12,
+   "event_id": "E11",
+   "type": "booking.created",
+   "occurred_at": "09:45",
+   "data": {
+    "booking_id": "B1415",
+    "guest": "Noah Taylor",
+    "room_type": "double",
+    "children": 0,
+    "step_free": false,
+    "nights": 1,
+    "status": "expected",
+    "room": null,
+    "comment": "My father uses a wheelchair.",
+    "arrival_time": "1:05pm"
+   }
+  },
+  {
+   "seq": 13,
+   "event_id": "E12",
+   "type": "message.received",
+   "occurred_at": "10:32",
+   "data": {
+    "message_id": "M102",
+    "booking_id": "B1417",
+    "text": "Any chance we can get into the room a couple of hours before check-in?"
+   }
+  },
+  {
+   "seq": 14,
+   "event_id": "E11",
+   "type": "booking.created",
+   "occurred_at": "09:45",
+   "data": {
+    "booking_id": "B1415",
+    "guest": "Noah Taylor",
+    "room_type": "double",
+    "children": 0,
+    "step_free": false,
+    "nights": 1,
+    "status": "expected",
+    "room": null,
+    "comment": "My father uses a wheelchair.",
+    "arrival_time": "1:05pm"
+   }
+  },
+  {
+   "seq": 15,
+   "event_id": "E13",
+   "type": "booking.changed",
+   "occurred_at": "10:48",
+   "data": {
+    "booking_id": "B1392",
+    "arrival_time": "12:30"
+   }
+  },
+  {
+   "seq": 16,
+   "event_id": "E14",
+   "type": "guest.checked_out",
+   "occurred_at": "11:14",
+   "data": {
+    "booking_id": "B1349",
+    "room": 403
+   }
+  },
+  {
+   "seq": 17,
+   "event_id": "E15",
+   "type": "message.received",
+   "occurred_at": "11:36",
+   "data": {
+    "message_id": "M103",
+    "booking_id": "B1319",
+    "text": "The people next door have been shouting for an hour. Can someone please talk to them?"
+   }
+  },
+  {
+   "seq": 18,
+   "event_id": "E16",
+   "type": "booking.cancelled",
+   "occurred_at": "12:00",
+   "data": {
+    "booking_id": "B1399"
+   }
+  },
+  {
+   "seq": 19,
+   "event_id": "E19",
+   "type": "booking.cancelled",
+   "occurred_at": "12:17",
+   "data": {
+    "booking_id": "B1423"
+   }
+  },
+  {
+   "seq": 20,
+   "event_id": "E20",
+   "type": "booking.cancelled",
+   "occurred_at": "12:27",
+   "data": {
+    "booking_id": "B1385"
+   }
+  },
+  {
+   "seq": 21,
+   "event_id": "E18",
+   "type": "booking.created",
+   "occurred_at": "12:09",
+   "data": {
+    "booking_id": "B1424",
+    "guest": "Tara Rossi",
+    "room_type": "double",
+    "children": 0,
+    "step_free": false,
+    "nights": 2,
+    "status": "expected",
+    "room": null,
+    "comment": "",
+    "arrival_time": "3:00pm"
+   }
+  },
+  {
+   "seq": 22,
+   "event_id": "E21",
+   "type": "guest.arrived",
+   "occurred_at": "12:30",
+   "data": {
+    "booking_id": "B1392"
+   }
+  },
+  {
+   "seq": 23,
+   "event_id": "E22",
+   "type": "message.received",
+   "occurred_at": "12:36",
+   "data": {
+    "message_id": "M104",
+    "booking_id": "B1305",
+    "text": "Hi, the air conditioning in my room stopped working and it's getting really hot in here."
+   }
+  },
+  {
+   "seq": 24,
+   "event_id": "E17",
+   "type": "booking.created",
+   "occurred_at": "12:02",
+   "data": {
+    "booking_id": "B1423",
+    "guest": "Kavya Patel",
+    "room_type": "double",
+    "children": 1,
+    "step_free": false,
+    "nights": 3,
+    "status": "expected",
+    "room": null,
+    "comment": "",
+    "arrival_time": "18:00"
+   }
+  },
+  {
+   "seq": 25,
+   "event_id": "E23",
+   "type": "guest.arrived",
+   "occurred_at": "12:39",
+   "data": {
+    "booking_id": "B1417"
+   }
+  },
+  {
+   "seq": 26,
+   "event_id": "E17",
+   "type": "booking.created",
+   "occurred_at": "12:02",
+   "data": {
+    "booking_id": "B1423",
+    "guest": "Kavya Patel",
+    "room_type": "double",
+    "children": 1,
+    "step_free": false,
+    "nights": 3,
+    "status": "expected",
+    "room": null,
+    "comment": "",
+    "arrival_time": "18:00"
+   }
+  },
+  {
+   "seq": 27,
+   "event_id": "E9",
+   "type": "guest.checked_out",
+   "occurred_at": "09:22",
+   "data": {
+    "booking_id": "B1367",
+    "room": 102
+   }
+  },
+  {
+   "seq": 28,
+   "event_id": "E22",
+   "type": "message.received",
+   "occurred_at": "12:36",
+   "data": {
+    "message_id": "M104",
+    "booking_id": "B1305",
+    "text": "Hi, the air conditioning in my room stopped working and it's getting really hot in here."
+   }
+  },
+  {
+   "seq": 29,
+   "event_id": "E24",
+   "type": "guest.arrived",
+   "occurred_at": "13:17",
+   "data": {
+    "booking_id": "B1415"
+   }
+  },
+  {
+   "seq": 30,
+   "event_id": "E23",
+   "type": "guest.arrived",
+   "occurred_at": "12:39",
+   "data": {
+    "booking_id": "B1417"
+   }
+  },
+  {
+   "seq": 31,
+   "event_id": "E2",
+   "type": "guest.checked_out",
+   "occurred_at": "08:18",
+   "data": {
+    "booking_id": "B1341",
+    "room": 103
+   }
+  },
+  {
+   "seq": 32,
+   "event_id": "E25",
+   "type": "guest.checked_out",
+   "occurred_at": "13:28",
+   "data": {
+    "booking_id": "B1323",
+    "room": 305
+   }
+  },
+  {
+   "seq": 33,
+   "event_id": "E8",
+   "type": "guest.checked_out",
+   "occurred_at": "09:10",
+   "data": {
+    "booking_id": "B1342",
+    "room": 105
+   }
+  },
+  {
+   "seq": 34,
+   "event_id": "E26",
+   "type": "message.received",
+   "occurred_at": "13:41",
+   "data": {
+    "message_id": "M105",
+    "booking_id": "B1305",
+    "text": "I want my money back for last night. The bathroom was not what we paid for."
+   }
+  },
+  {
+   "seq": 35,
+   "event_id": "E27",
+   "type": "notice",
+   "occurred_at": "13:41",
+   "data": {
+    "text": "A safety inspector is coming. Rooms 303 and 404 must be empty and clean at 16:41 and stay that way for one hour. Guests in those rooms need to be moved."
+   }
+  },
+  {
+   "seq": 36,
+   "event_id": "E28",
+   "type": "guest.arrived",
+   "occurred_at": "13:50",
+   "data": {
+    "booking_id": "B1379"
+   }
+  },
+  {
+   "seq": 37,
+   "event_id": "E1",
+   "type": "guest.checked_out",
+   "occurred_at": "08:07",
+   "data": {
+    "booking_id": "B1360",
+    "room": 205
+   }
+  },
+  {
+   "seq": 38,
+   "event_id": "E24",
+   "type": "guest.arrived",
+   "occurred_at": "13:17",
+   "data": {
+    "booking_id": "B1415"
+   }
+  },
+  {
+   "seq": 39,
+   "event_id": "E28",
+   "type": "guest.arrived",
+   "occurred_at": "13:50",
+   "data": {
+    "booking_id": "B1379"
+   }
+  },
+  {
+   "seq": 40,
+   "event_id": "E29",
+   "type": "guest.arrived",
+   "occurred_at": "14:54",
+   "data": {
+    "booking_id": "B1424"
+   }
+  },
+  {
+   "seq": 41,
+   "event_id": "E30",
+   "type": "guest.arrived",
+   "occurred_at": "15:01",
+   "data": {
+    "booking_id": "B1393"
+   }
+  },
+  {
+   "seq": 42,
+   "event_id": "E31",
+   "type": "guest.arrived",
+   "occurred_at": "15:09",
+   "data": {
+    "booking_id": "B1406"
+   }
+  },
+  {
+   "seq": 43,
+   "event_id": "E32",
+   "type": "message.received",
+   "occurred_at": "15:09",
+   "data": {
+    "message_id": "M106",
+    "booking_id": "B1370",
+    "text": "Is there parking near the hotel, and how much is it?"
+   }
+  },
+  {
+   "seq": 44,
+   "event_id": "E29",
+   "type": "guest.arrived",
+   "occurred_at": "14:54",
+   "data": {
+    "booking_id": "B1424"
+   }
+  },
+  {
+   "seq": 45,
+   "event_id": "E32",
+   "type": "message.received",
+   "occurred_at": "15:09",
+   "data": {
+    "message_id": "M106",
+    "booking_id": "B1370",
+    "text": "Is there parking near the hotel, and how much is it?"
+   }
+  },
+  {
+   "seq": 46,
+   "event_id": "E33",
+   "type": "message.received",
+   "occurred_at": "15:57",
+   "data": {
+    "message_id": "M107",
+    "booking_id": "B1370",
+    "text": "My flight is delayed, I'll only get to you around 11pm. Will someone be there?"
+   }
+  },
+  {
+   "seq": 47,
+   "event_id": "E34",
+   "type": "guest.arrived",
+   "occurred_at": "16:59",
+   "data": {
+    "booking_id": "B1427"
+   }
+  },
+  {
+   "seq": 48,
+   "event_id": "E35",
+   "type": "message.received",
+   "occurred_at": "17:05",
+   "data": {
+    "message_id": "M108",
+    "booking_id": "B1310",
+    "text": "I think I left my black jacket in the breakfast area, has anyone handed it in?"
+   }
+  },
+  {
+   "seq": 49,
+   "event_id": "E34",
+   "type": "guest.arrived",
+   "occurred_at": "16:59",
+   "data": {
+    "booking_id": "B1427"
+   }
+  }
+ ]
+}

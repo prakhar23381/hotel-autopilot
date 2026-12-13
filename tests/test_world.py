@@ -2,7 +2,7 @@ from hotel.state.world import World
 
 
 def ev(i, etype, data, at="10:00"):
-    return {"event_id": i, "type": etype, "occurred_at": at, "data": data}
+    return {"seq": i, "event_id": f"E{i}", "type": etype, "occurred_at": at, "data": data}
 
 
 def test_event_flow(world):

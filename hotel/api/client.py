@@ -151,8 +151,8 @@ class HotelApi:
     async def rooms(self, priority: int = P_READ) -> ApiResult:
         return await self.get("/rooms", priority)
 
-    async def bookings(self) -> ApiResult:
-        return await self.get("/bookings")
+    async def bookings(self, page: int | None = None) -> ApiResult:
+        return await self.get("/bookings", params={"page": page} if page and page > 1 else None)
 
     async def events(self, after: int) -> ApiResult:
         return await self.get("/events", P_EVENTS, params={"after": after})

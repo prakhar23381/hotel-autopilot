@@ -6,17 +6,35 @@ the mid-day notice. A person can watch it on a live dashboard and take over at a
 
 ## Quick start
 
+Set up once, then put `HOTEL_API_KEY` in `.env`. Claude needs no key: the program uses your Claude Code login
+(Pro/Max) through `claude -p`, or `ANTHROPIC_API_KEY` if it is set, and otherwise keyword rules.
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env              # put HOTEL_API_KEY in it
-# Claude: set ANTHROPIC_API_KEY in .env (without it, the program runs on keyword rules only)
-
-# 1. Start a practice day on the website, then:
-.venv/bin/python -m hotel recon                    # read-only: saves raw API answers to runs/recon-*/
-.venv/bin/python -m hotel run --mode practice      # live dashboard
-.venv/bin/python -m hotel console                  # second terminal: operator commands (type `help`)
-.venv/bin/python -m hotel report runs/<run-id>     # after the day: timeline in runs/<run-id>/report.md
+cp .env.example .env
 ```
+
+Start a practice day on the website, then right away run the program. It shows a live dashboard.
+
+```bash
+.venv/bin/python -m hotel run --mode practice
+```
+
+In a second terminal, open the operator console (type `help` there):
+
+```bash
+.venv/bin/python -m hotel console
+```
+
+After the day, write a timeline to `runs/<run-id>/report.md`:
+
+```bash
+.venv/bin/python -m hotel report runs/<run-id>
+```
+
+`.venv/bin/python -m hotel recon` only reads: it saves the raw API answers to `runs/recon-*/`.
+
+**Every command for a day on the website, step by step: [docs/RUNBOOK.md](docs/RUNBOOK.md).**
 
 Final run: `python -m hotel run --mode final`. The final mode uses slower polling and gives Claude more time, because
 the hotel clock runs about 5 times slower in real time.
@@ -26,11 +44,26 @@ and its action log, so it never replies to a message twice.
 
 ## Offline testing
 
+Unit tests take seconds. A whole simulated day takes about a minute and prints the score:
+
 ```bash
-.venv/bin/python -m pytest -m "not slow"           # unit tests (seconds)
-.venv/bin/python -m pytest -m slow -s              # a whole simulated day (~1 minute), prints the score
-.venv/bin/python -m sim.simulator --speed 4        # fake hotel API on :8099; then:
-.venv/bin/python -m hotel run --plain --base-url http://127.0.0.1:8099/api/hotel/v1
+.venv/bin/python -m pytest -m "not slow"
+.venv/bin/python -m pytest -m slow -s
+```
+
+Rehearse against the fake hotel API on port 8099. Start it, then start the program at once in a second terminal:
+
+```bash
+.venv/bin/python -m sim.simulator --speed 4
+```
+
+```bash
+HOTEL_API_KEY=sim .venv/bin/python -m hotel run --plain --base-url http://127.0.0.1:8099/api/hotel/v1
+```
+
+To see the score:
+
+```bash
 curl localhost:8099/sim/score
 ```
 
@@ -48,6 +81,9 @@ formats are a guess until practice confirms the real ones (see `docs/api-notes.m
 | Repairs | Something broken → repair queue. Safety first, then oldest. One repair person. | `hotel/planners/service.py` |
 | Moving guests | Only for a reason: the room is unsafe, the notice requires it, or the booking changed so the room no longer suits them. Each move is logged with its reason. | `plan_relocation` |
 | The notice | Claude turns the text into actions from a fixed list (block rooms or floors, move guests, change staff numbers, force cleaning or repairs, change a booking's requirements, or "manual"). The plan is shown, runs after a short window you can veto, and is tracked until it is done or the deadline passes. | `hotel/planners/notice.py` |
+
+If Claude leaves out a step the keyword rules are sure of (for example moving guests out of rooms a notice
+says must be empty), the step is added back.
 
 Claude is used only to read text. It never calls the API directly: everything it returns is checked by code first.
 

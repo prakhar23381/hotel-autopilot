@@ -6,3 +6,6 @@ runs/*
 !runs/.gitkeep
 .pytest_cache/
 .DS_Store
+
+# private interview notes
+interview-script.md
